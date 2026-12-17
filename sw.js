@@ -2,7 +2,7 @@
 // 只缓存本页外壳（HTML / 假数据 / manifest / 图标），让 Edge / Chrome 能把它安装成独立窗口应用。
 // 全部用相对路径，放在任何子目录（如 GitHub Pages 的项目路径）下都能正常工作。
 
-const CACHE = "wb-board-demo-v2";
+const CACHE = "wb-board-demo-v3";
 const SHELL = [
   "./",
   "./index.html",

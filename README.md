@@ -1,10 +1,16 @@
-# Agent 任务看板 · 在线演示 | Agent Task Board — Live Demo
+# Agent 任务看板 · 在线看板与预览 | Agent Task Board — Live board & preview
 
-把多个 AI 编程助手的对话任务状态汇总成一块看板。这个仓库是纯前端演示版：数据全部是虚构示例（`demo-data.js`），不连接任何后端，也不会保存任何真实数据。
+一个链接搞定预览和自用 / One link for both preview and your own board:
 
-A single dashboard that gathers the task status of several AI coding assistants in one place. This repository is a front-end-only demo: all data is fictional (`demo-data.js`), no backend is involved and no real data is stored.
+**https://melinda-mel.github.io/agent-task-board-demo/**
 
-- 在线预览 / Live demo：https://melinda-mel.github.io/agent-task-board-demo/
-- 本地桌面版 / Local desktop version：https://github.com/Melinda-Mel/agent-task-board
+- **不登录**：直接看到示例看板（全部是虚构示例数据），可以点「看过了」「去跟进」体验交互，改动只在本页生效、刷新即还原。打开就能看，不用注册、没有访问口令。
+  Not signed in: you get a sample board with fictional data. Buttons work, but changes are not saved anywhere.
+- **登录**（手机号或邮箱验证码）：只看你自己账号名下同步上来的真实看板，标记也存进你的账号；别人登录看到的是他自己的，互不相通。
+  Signed in: you only see the real board synced to your own account, and your marks are saved to it. Other people signing in see only their own data.
+
+界面只有两个状态：「看过了」（收掉）和「去跟进」（待办分区，点「已搞定」才消失，有新回复会标出来）。
+
+- 本机桌面版 / Local desktop version：https://github.com/Melinda-Mel/agent-task-board
 
 MIT License

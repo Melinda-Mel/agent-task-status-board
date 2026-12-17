@@ -3,18 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <meta name="color-scheme" content="light">
 <title>Agent任务栏状态看板</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f5f6f8">
 <meta name="application-name" content="Agent任务栏状态看板">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="任务看板">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <style>
   :root{
     color-scheme: light;
@@ -126,6 +125,20 @@
   .s-green .shead .snum,.s-green .shead h2{color:#0f766e}
   .shead h2{margin:0;font-size:18px;line-height:1;font-weight:700;letter-spacing:.02em;white-space:nowrap}
   .shead .hint{font-size:12px;line-height:1.5;font-weight:400;color:var(--muted);letter-spacing:.01em}
+  /* 分区右侧的拖动排序按钮：按住上下拖，把最想看的挪到最上面 */
+  .shead .move-btn{
+    margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;
+    height:26px;padding:0 10px;border:1px solid var(--line-strong);border-radius:999px;
+    background:transparent;color:var(--muted);font:inherit;font-size:12px;line-height:1;
+    cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+    transition:background .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .shead .move-btn:hover{background:var(--hover);border-color:var(--faint);color:var(--ink)}
+  .shead .move-btn:focus-visible{outline:2px solid var(--pill-on-bg);outline-offset:2px}
+  .shead .move-btn .grip{font-size:13px;letter-spacing:-1px;line-height:1}
+  body.reordering, body.reordering *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+  .section.is-dragging{opacity:.42}
+  .drop-line{height:3px;margin:10px 0;border-radius:3px;background:var(--pill-on-bg);pointer-events:none}
   .empty-line{margin:0;padding:0;font-size:12px;line-height:1.6;font-weight:400;color:var(--muted)}
 
   /* 卡片 */
@@ -190,6 +203,23 @@
     font-size:13px;line-height:1.6;padding:12px 14px;border-radius:12px;
   }
   .banner b{font-weight:600}
+  .preview-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    margin:0 0 14px;padding:10px 14px;border-radius:12px;
+    background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.22);color:#5b21b6;
+    font-size:13px;line-height:1.55;
+  }
+  .preview-bar b{font-weight:600}
+  .preview-login{
+    flex:none;padding:5px 12px;border-radius:999px;border:1px solid rgba(124,58,237,.35);
+    background:#fff;color:#6d28d9;font:inherit;font-size:13px;line-height:1.4;cursor:pointer;white-space:nowrap;
+  }
+  .preview-login:hover{background:rgba(124,58,237,.08)}
+  .gate-back{
+    display:block;margin:14px auto 0;padding:0;border:0;background:none;
+    font:inherit;font-size:13px;line-height:1.4;color:var(--muted);cursor:pointer;text-decoration:underline;
+  }
+  .gate-back:hover{color:var(--ink)}
 
   /* 全文弹层 */
   .detail{
@@ -229,28 +259,95 @@
   .detail-body tr:last-child td{border-bottom:0}
   .detail-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 
+
+  /* 登录门 */
+  .gate{min-height:78vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .gate-box{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 24px;text-align:center;box-shadow:var(--card-shadow)}
+  .gate-box h1{font-size:20px;font-weight:600;letter-spacing:.03em;margin:0 0 8px}
+  .gate-box p{margin:0 0 18px;font-size:13px;line-height:1.7;color:var(--muted)}
+  .gate-btn{
+    display:inline-flex;align-items:center;justify-content:center;width:100%;
+    font:inherit;font-size:13px;line-height:1.4;font-weight:500;color:#fff;
+    background:var(--pill-on-bg);border:1px solid var(--pill-on-bg);border-radius:999px;
+    padding:10px 18px;cursor:pointer;
+  }
+  .gate-btn:hover{opacity:.9}
+  .gate-btn:disabled{opacity:.55;cursor:default}
+  .gate-err{margin-top:12px;font-size:12px;line-height:1.6;color:var(--banner-fg);text-align:left;word-break:break-word}
+  .gate-box{text-align:left}
+  .gate-box h1,.gate-box p{text-align:center}
+  .gate-modes{display:flex;gap:8px;margin:0 0 14px}
+  .gate-mode{
+    flex:1;height:34px;border:1px solid var(--line-strong);border-radius:999px;background:transparent;
+    font:inherit;font-size:13px;line-height:1;color:var(--muted);cursor:pointer;
+    transition:background .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .gate-mode:hover{color:var(--ink);border-color:var(--faint)}
+  .gate-mode.on{background:var(--pill-on-bg);border-color:var(--pill-on-bg);color:#fff;font-weight:500}
+  .gate-input{
+    width:100%;box-sizing:border-box;height:40px;padding:0 14px;margin:0 0 10px;
+    font:inherit;font-size:14px;color:var(--ink);background:var(--bg);
+    border:1px solid var(--line-strong);border-radius:12px;outline:none;
+  }
+  .gate-input:focus{border-color:var(--pill-on-bg)}
+  .gate-input::placeholder{color:var(--faint)}
+  .gate-row{display:flex;gap:8px;margin:0 0 12px}
+  .gate-row .gate-input{margin:0;flex:1;min-width:0}
+  .gate-code{
+    flex:none;height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:12px;
+    background:transparent;font:inherit;font-size:13px;line-height:1;color:var(--ink);cursor:pointer;white-space:nowrap;
+  }
+  .gate-code:hover{background:var(--hover);border-color:var(--faint)}
+  .gate-code:disabled{opacity:.5;cursor:default}
+  .gate-tip{margin:12px 0 0;font-size:12px;line-height:1.6;color:var(--muted);text-align:center}
+  .user-box{display:inline-flex;align-items:center;gap:8px;font-size:12px;line-height:1.4;color:var(--muted);white-space:nowrap}
+  .user-box .uname{color:var(--gray);max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .logout-btn{font:inherit;font-size:12px;line-height:1.3;color:var(--muted);background:none;border:0;padding:0;cursor:pointer}
+  .logout-btn:hover{color:var(--ink);text-decoration:underline}
+
   @media (max-width:520px){
     .card{padding:15px 16px}
     .detail-box{padding:18px 18px 20px}
   }
-
-  /* 演示版说明 */
-  .demo-note{margin:28px 0 8px;text-align:center;font-size:12px;line-height:1.7;color:var(--faint)}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="gate" id="gate" hidden>
+  <div class="gate-box">
+    <h1>任务看板</h1>
+    <p>用手机号或邮箱验证码登录。登录后只看你自己账号名下的看板，别人看不到你的，你也看不到别人的。</p>
+    <div class="gate-modes" role="tablist" aria-label="登录方式">
+      <button class="gate-mode on" id="modePhone" type="button" role="tab" aria-selected="true">手机号登录</button>
+      <button class="gate-mode" id="modeEmail" type="button" role="tab" aria-selected="false">邮箱登录</button>
+    </div>
+    <form id="loginForm" novalidate>
+      <input class="gate-input" id="loginId" type="text" inputmode="numeric" autocomplete="tel" placeholder="输入 11 位手机号" aria-label="手机号">
+      <div class="gate-row">
+        <input class="gate-input" id="loginCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位验证码" aria-label="验证码">
+        <button class="gate-code" id="btnSendCode" type="button">获取验证码</button>
+      </div>
+      <button class="gate-btn" id="btnVerify" type="submit">登录 / 注册</button>
+    </form>
+    <div class="gate-err" id="gateErr" hidden></div>
+    <p class="gate-tip">第一次用这个号码/邮箱会自动注册，不用设密码。</p>
+    <button class="gate-back" id="btnPreview" type="button">先看示例（不用登录）</button>
+  </div>
+</div>
+<div class="wrap" id="app" hidden>
+  <div class="preview-bar" id="previewBar" hidden>
+    <span><b>预览示例</b> · 下面是虚构的示例任务，不是真实对话。登录后只看你自己账号名下的看板，别人看不到你的。</span>
+    <button class="preview-login" id="btnLoginTop" type="button">登录看我的看板</button>
+  </div>
   <header class="topbar">
     <h1>Agent任务栏状态看板</h1>
     <div class="top-right">
+      <span class="user-box" id="userBox" hidden><span class="uname" id="userName"></span><button class="logout-btn" id="btnLogout" type="button">退出</button></span>
       <span class="stamp" id="stamp"></span>
-      <button class="auto-btn" id="btnAuto" type="button" aria-pressed="false" title="把定时跑的自动化任务也列出来">自动化任务</button>
     </div>
   </header>
   <nav class="filters" id="srcbar" aria-label="按来源筛选"></nav>
   <nav class="tabs" id="tabbar" aria-label="按状态切换"></nav>
   <main id="root"><div class="loading">读取中…</div></main>
-  <p class="demo-note">公开演示页 · 页面里的任务与回复均为虚构示例，用来展示交互和样式</p>
 </div>
 
 <dialog class="detail" id="detail" aria-labelledby="detailTitle">
@@ -266,9 +363,26 @@
   </div>
 </dialog>
 
-<script src="demo-data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="./demo-data.js"></script>
 <script>
-// 公开演示版：数据全部来自 demo-data.js 里的虚构示例，不连任何后端，交互只保存在本页内存里。
+// 云服务公开配置（取自 WorkBuddy 云服务 publicConfig；publishableKey 本身不含权限）
+const PUBLIC_CONFIG = {
+  endpoint: "https://agent-task-board-52988.app.workbuddy.host",
+  oauthRelayBaseUrl: "https://www.workbuddy.cn/v2/as/genie-baas/oauth",
+  publishableKey: "wbpk_M8nT6p5T2SN7i52EMXYgMo_o9lUlhI4VkccqbYqmTAavMG1hjU74LB6"
+};
+let cloud = null;
+try{
+  cloud = WorkBuddyCloud.createWorkBuddyCloud({
+    endpoint: PUBLIC_CONFIG.endpoint,
+    oauthRelayBaseUrl: PUBLIC_CONFIG.oauthRelayBaseUrl,
+    publishableKey: PUBLIC_CONFIG.publishableKey
+  });
+}catch(e){
+  console.warn("云服务初始化失败，只能看示例：", e);
+}
+const UI_VER = "";
 const $ = s => document.querySelector(s);
 
 // 官方 App 图标：从 /Applications 对应 .app 的官方资源提取，缩到 64×64 PNG 后内嵌，显示时 16/18px。
@@ -299,14 +413,29 @@ const SRC_META = {
   dot:{name:"Dot", icon:ICONS.dot}
 };
 
-const S = { showAuto:false, src:"all", tab:"all", expanded:new Set(), busy:new Set(), lastSig:"", data:null, modalId:null, _restOpen:false };
-const TABS = [
-  {key:"all", name:"全部"},
-  {key:"waiting", name:"等你确认"},
-  {key:"action", name:"去跟进"},
-  {key:"running", name:"正在跑"},
-  {key:"done", name:"刚完成 · 还没看"}
-];
+const ORDER_KEY = "wb-board-order";
+const SECTION_DEFS = {
+  waiting: {key:"waiting", name:"等你确认", cls:"s-amber", title:"等你确认", hint:"回一句，或点一下同意", empty:"没有在等你确认的事"},
+  action: {key:"action", name:"去跟进", cls:"s-violet", title:"去跟进", hint:"我会跟进的，处理完点「已搞定」", empty:"没有要你跟进的事"},
+  running: {key:"running", name:"正在跑", cls:"s-blue", title:"正在跑", hint:"还在处理，不用管", empty:"现在没有在跑的"},
+  done: {key:"done", name:"刚完成 · 还没看", cls:"s-green", title:"刚完成 · 还没看", hint:"看一眼结论，点「看过了」收掉", empty:"没有刚完成、还没看的"}
+};
+const DEFAULT_ORDER = ["waiting","action","running","done"];
+function loadOrder(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
+    if(Array.isArray(raw) && raw.length === DEFAULT_ORDER.length && DEFAULT_ORDER.every(k => raw.indexOf(k) >= 0)) return raw;
+  }catch(e){}
+  return DEFAULT_ORDER.slice();
+}
+function saveOrder(){
+  try{ localStorage.setItem(ORDER_KEY, JSON.stringify(S.order)); }catch(e){}
+}
+
+const S = { showAuto:false, src:"all", tab:"all", expanded:new Set(), busy:new Set(), lastSig:"", data:null, modalId:null, _restOpen:false, marks:{}, user:null, raw:null, writing:0, order:loadOrder(), demo:false };
+function tabDefs(){
+  return [{key:"all", name:"全部"}].concat(S.order.map(k => ({key:k, name:SECTION_DEFS[k].name})));
+}
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function sourceOf(x){ return SRC_META[x && x.source] ? x.source : "workbuddy"; }
@@ -357,8 +486,9 @@ function clockHM(ts){
 }
 function updateStamp(d){
   const el = $("#stamp"); if(!el) return;
-  el.textContent = "演示数据 · 点卡片看全文";
-  el.title = "公开演示页，数据为虚构示例";
+  if(!d || !d.ts){ el.textContent = d && d.notSynced ? "" : ""; el.removeAttribute("title"); return; }
+  el.textContent = clockHM(d.ts)+" 更新 · 每 8 秒刷新";
+  el.title = "上次更新：" + fullTime(d.ts);
 }
 function updateAutoButton(){
   const ab = $("#btnAuto"); if(!ab) return;
@@ -498,12 +628,13 @@ function card(it, key){
   </article>`;
 }
 
-function section(sec){
+function section(sec, showMove){
   return `<section class="section ${sec.cls}" data-section="${sec.key}">
     <div class="shead">
       <span class="snum">${sec.items.length}</span>
       <h2>${esc(sec.title)}</h2>
       <span class="hint">${esc(sec.hint)}</span>
+      ${showMove ? `<button type="button" class="move-btn" data-move="${sec.key}" title="按住上下拖，把最想看的挪到最上面（键盘 ↑ ↓ 也能移）" aria-label="移动「${esc(sec.title)}」分区"><span class="grip" aria-hidden="true">⋮⋮</span><span>移动</span></button>` : ""}
     </div>
     ${sec.items.length ? `<div class="cards">${sec.items.map(x=>card(x, sec.key)).join("")}</div>` : `<p class="empty-line">${esc(sec.empty)}</p>`}
   </section>`;
@@ -519,7 +650,7 @@ function renderFilters(counts, total){
 
 function renderTabs(counts){
   const bar = $("#tabbar"); if(!bar) return;
-  bar.innerHTML = TABS.map(t => `<button type="button" class="tab ${S.tab===t.key?"on":""}" data-tab="${t.key}" aria-pressed="${S.tab===t.key}"><span class="tab-name">${esc(t.name)}</span><span class="n">${counts[t.key]||0}</span></button>`).join("");
+  bar.innerHTML = tabDefs().map(t => `<button type="button" class="tab ${S.tab===t.key?"on":""}" data-tab="${t.key}" aria-pressed="${S.tab===t.key}"><span class="tab-name">${esc(t.name)}</span><span class="n">${counts[t.key]||0}</span></button>`).join("");
 }
 
 function render(){
@@ -530,6 +661,12 @@ function render(){
     $("#srcbar").innerHTML = "";
     $("#tabbar").innerHTML = "";
     $("#root").innerHTML = `<div class="banner">${esc(d.error)}</div>`;
+    return;
+  }
+  if(d.notSynced){
+    updateStamp(d);
+    $("#srcbar").innerHTML = ""; $("#tabbar").innerHTML = "";
+    $("#root").innerHTML = '<div class="loading">你的看板现在是空的 —— 登录后这里只显示你自己账号名下的内容，和别人的互不相通。数据同步上来后几秒内会自动出现。</div>';
     return;
   }
   const all = d.items || [];
@@ -553,16 +690,14 @@ function render(){
   const rest = items.filter(x => !isRunning(x) && !isWaiting(x) && !isAction(x) && !isDone(x));
   renderTabs({all:waiting.length+action.length+running.length+done.length, waiting:waiting.length, action:action.length, running:running.length, done:done.length});
 
-  let secs = [
-    {key:"waiting", cls:"s-amber", title:"等你确认", hint:"回一句，或点一下同意", items:waiting, empty:"没有在等你确认的事"},
-    {key:"action", cls:"s-violet", title:"去跟进", hint:"我会跟进的，处理完点「已搞定」", items:action, empty:"没有要你跟进的事"},
-    {key:"running", cls:"s-blue", title:"正在跑", hint:"还在处理，不用管", items:running, empty:"现在没有在跑的"},
-    {key:"done", cls:"s-green", title:"刚完成 · 还没看", hint:"看一眼结论，点「看过了」收掉", items:done, empty:"没有刚完成、还没看的"}
-  ];
+  // 默认顺序：等你确认 → 去跟进 → 正在跑 → 刚完成 · 还没看
+  // 分区右侧的「移动」按钮可自己拖顺序，存在本机浏览器里（每个用户各自一份）
+  const byKey = {waiting:waiting, action:action, running:running, done:done};
+  let secs = S.order.map(k => Object.assign({}, SECTION_DEFS[k], {items: byKey[k]}));
   const tabMode = S.tab !== "all";
   if(tabMode) secs = secs.filter(s => s.key === S.tab);
 
-  let html = secs.map(section).join("");
+  let html = secs.map(s => section(s, !tabMode)).join("");
 
   if(tabMode){ $("#root").innerHTML = html; updateStamp(d); if(S.modalId) renderDetail(); return; }
 
@@ -624,17 +759,132 @@ function closeDetail(){
   document.documentElement.classList.remove("modal-open");
 }
 
-function doAct(act, id){
-  const it = itemById(id); if(!it || !act) return;
-  if(act === "seen"){ it.kind = "seen"; it.new_reply = false; }
-  else if(act === "action"){ it.kind = "action"; it.new_reply = false; }
-  S.lastSig = "";
-  render();
+async function doAct(act, id){
+  if(!act || !id || S.busy.has(id)) return;
+  const it = itemById(id);
+  if(S.demo){
+    // 示例数据是假的：点了只在本次页面里变，不写任何地方，刷新即还原
+    if(act === "clear" || act === "unseen"){ delete S.marks[String(id)]; }
+    else{
+      const ts = (it && it.last_assistant_ts) ? it.last_assistant_ts : Date.now();
+      S.marks[String(id)] = { sid:String(id), act, ts };
+    }
+    rebuildFromMarks();
+    load();
+    return;
+  }
+  const prev = S.marks[String(id)] ? Object.assign({}, S.marks[String(id)]) : null;
+  if(act === "clear" || act === "unseen"){
+    delete S.marks[String(id)];
+  }else{
+    const ts = (it && it.last_assistant_ts) ? it.last_assistant_ts : Date.now();
+    S.marks[String(id)] = { sid:String(id), act, ts };
+  }
+  // 先在本地把卡片收掉/挪走（不等云端），再写云端
+  S.writing = (S.writing || 0) + 1; _loadSeq++;
+  rebuildFromMarks();
+  if(S.data){ S.lastSig = sigFor(S.data); render(); }
+  try{
+    if(act === "clear" || act === "unseen"){
+      const { error } = await cloud.database.from("board_marks").delete().eq("sid", String(id));
+      if(error) throw new Error(error.message || "删除标记失败");
+    }else{
+      const m = S.marks[String(id)];
+      const { error } = await cloud.database.from("board_marks").upsert({ sid:String(id), act:m.act, ts:m.ts }, { onConflict:"owner_id,sid" });
+      if(error) throw new Error(error.message || "保存标记失败");
+    }
+  }catch(err){
+    // 没存上就撤回本地改动
+    if(prev) S.marks[String(id)] = prev; else delete S.marks[String(id)];
+    rebuildFromMarks();
+    if(S.data){ S.lastSig = sigFor(S.data); render(); }
+    alert("操作没成功：" + (err.message || "未知错误"));
+  }
+  S.writing = Math.max(0, (S.writing || 1) - 1);
+  load();
 }
 
 function sigFor(d){
-  return JSON.stringify([d.error, d.items, d.skipped_auto, S.src, S.tab, S.showAuto, !!S._restOpen, [...S.busy]]);
+  return JSON.stringify([d.error, d.items, d.skipped_auto, S.src, S.tab, S.showAuto, !!S._restOpen, [...S.busy], S.order, !!S.user, S.user && S.user.id]);
 }
+
+// ---------- 分区拖动排序：按住分区右侧的「移动」按钮上下拖，或聚焦后按 ↑ ↓ ----------
+let _moveDrag = null;
+function reorderMove(key, dir){
+  const i = S.order.indexOf(key), j = i + dir;
+  if(i < 0 || j < 0 || j >= S.order.length) return false;
+  const next = S.order.slice();
+  next[i] = S.order[j]; next[j] = S.order[i];
+  S.order = next; saveOrder(); S.lastSig = ""; render();
+  return true;
+}
+function endMoveDrag(commit){
+  const d = _moveDrag; if(!d) return;
+  _moveDrag = null;
+  if(!d.moved) return;
+  d.sec.classList.remove("is-dragging");
+  document.body.classList.remove("reordering");
+  if(commit){
+    const seq = [];
+    for(const el of [...d.root.children]){
+      if(el === d.sec) continue;
+      if(el === d.line){ seq.push(d.key); continue; }
+      if(el.matches && el.matches("section.section")) seq.push(el.dataset.section);
+    }
+    d.line.remove();
+    const ok = seq.length === DEFAULT_ORDER.length && DEFAULT_ORDER.every(k => seq.indexOf(k) >= 0);
+    if(ok && seq.join(",") !== S.order.join(",")){
+      S.order = seq; saveOrder(); S.lastSig = ""; render();
+    }
+  } else {
+    d.line.remove();
+  }
+}
+document.addEventListener("pointerdown", e => {
+  const btn = e.target.closest && e.target.closest(".move-btn");
+  if(!btn || (e.button !== undefined && e.button !== 0)) return;
+  const sec = btn.closest("section.section");
+  if(!sec) return;
+  e.preventDefault();
+  _moveDrag = {btn, sec, key: sec.dataset.section, startY: e.clientY, moved: false,
+               root: $("#root"), line: document.createElement("div")};
+  _moveDrag.line.className = "drop-line";
+  try{ btn.setPointerCapture(e.pointerId); }catch(_){}
+});
+document.addEventListener("pointermove", e => {
+  const d = _moveDrag; if(!d) return;
+  if(!d.moved){
+    if(Math.abs(e.clientY - d.startY) < 5) return;
+    d.moved = true;
+    d.sec.classList.add("is-dragging");
+    document.body.classList.add("reordering");
+    d.root.appendChild(d.line);
+  }
+  const others = [...d.root.querySelectorAll(":scope > section.section")].filter(s => s !== d.sec);
+  let anchor = null;
+  for(const s of others){
+    const r = s.getBoundingClientRect();
+    if(e.clientY < r.top + r.height / 2){ anchor = s; break; }
+  }
+  if(anchor) d.root.insertBefore(d.line, anchor);
+  else d.root.insertBefore(d.line, others.length ? others[others.length - 1].nextSibling : d.root.firstChild);
+});
+document.addEventListener("pointerup", () => { if(_moveDrag) endMoveDrag(true); });
+document.addEventListener("pointercancel", () => { if(_moveDrag) endMoveDrag(false); });
+document.addEventListener("keydown", e => {
+  const btn = e.target.closest && e.target.closest(".move-btn");
+  if(!btn) return;
+  const key = btn.dataset.move;
+  let dir = 0;
+  if(e.key === "ArrowUp" || e.key === "ArrowLeft") dir = -1;
+  else if(e.key === "ArrowDown" || e.key === "ArrowRight") dir = 1;
+  if(!dir) return;
+  e.preventDefault();
+  if(reorderMove(key, dir)){
+    const nb = document.querySelector(`.move-btn[data-move="${key}"]`);
+    if(nb) nb.focus();
+  }
+});
 
 function refreshTimes(){
   if(!S.data || !Array.isArray(S.data.items)) return;
@@ -648,16 +898,43 @@ function refreshTimes(){
   });
 }
 
-function load(){
+function applyMarks(items){
+  // 线上点的「看过了 / 去跟进」覆盖本机快照里的状态：
+  // · 看过了：只对当时那条回复生效，之后助手有新回复就重新亮起来。
+  // · 去跟进：一直留在「去跟进」里，直到点「已搞定」；有新回复时打「有新回复」标并置顶。
+  // · 旧的「忽略」标记按「看过了」处理。
+  for(const it of items){
+    const m = S.marks[String(it.id)];
+    if(!m) continue;
+    const hasNew = (m.ts || 0) < (it.last_assistant_ts || 0);
+    if(m.act === "seen" || m.act === "ignore"){
+      if(!isRunning(it) && !hasNew) it.kind = "seen";
+    }else if(m.act === "action"){
+      if(!isRunning(it)){ it.kind = "action"; it.new_reply = hasNew; }
+    }
+  }
+  return items;
+}
+
+function rebuildFromMarks(){
+  if(!S.data || !Array.isArray(S.raw)) return;
+  S.data.items = applyMarks(S.raw.map(x => Object.assign({}, x)));
+}
+
+let _loadSeq = 0;
+
+function loadDemo(){
   const all = (window.DEMO_BOARD && window.DEMO_BOARD.items) || [];
+  // 旧示例里的「忽略」按「看过了」展示
+  const raw = all.filter(x => S.showAuto || !x.is_auto)
+    .map(x => x.kind === "ignored" ? Object.assign({}, x, { kind: "seen" }) : Object.assign({}, x));
+  S.raw = raw;
   const d = {
-    ts: Date.now(), error: "", ui_ver: "",
-    skipped_auto: (window.DEMO_BOARD && window.DEMO_BOARD.skipped_auto) || 0,
-    // 旧的「忽略」示例按「看过了」展示
-    items: all.filter(x => S.showAuto || !x.is_auto).map(x => x.kind === "ignored" ? Object.assign({}, x, { kind: "seen" }) : x)
+    items: applyMarks(raw.map(x => Object.assign({}, x))),
+    ts: Date.now(), skipped_auto: (window.DEMO_BOARD && window.DEMO_BOARD.skipped_auto) || 0,
+    error: "", window_days: 7, notSynced: false
   };
   S.data = d;
-  // 和正式版一样：内容 / 筛选 / 展开状态变了才重画，否则只刷新时间戳。
   const sig = sigFor(d);
   if(sig !== S.lastSig){
     S.lastSig = sig;
@@ -666,6 +943,45 @@ function load(){
     updateStamp(d);
     refreshTimes();
     if(S.modalId) renderDetail();
+  }
+}
+
+async function load(){
+  if(S.demo){ loadDemo(); return; }
+  if(!S.user || S.writing) return;
+  const seq = ++_loadSeq;
+  try{
+    const { data: row, error } = await cloud.database.from("board_snapshot").select("payload, updated_at").eq("id", 1).maybeSingle();
+    if(error) throw new Error(error.message || "读取失败");
+    const { data: mk, error: e2 } = await cloud.database.from("board_marks").select("sid, act, ts");
+    if(e2) throw new Error(e2.message || "读取标记失败");
+    if(seq !== _loadSeq || S.writing) return;  // 期间又点过按钮或有更新的刷新，旧结果作废
+    S.marks = {};
+    for(const m of (mk || [])) S.marks[String(m.sid)] = m;
+
+    const payload = (row && row.payload) || null;
+    const raw = (payload && payload.items) || [];
+    S.raw = raw;
+    const d = payload
+      ? { items: applyMarks(raw.map(x => Object.assign({}, x))), ts: payload.ts || 0, skipped_auto: payload.skipped_auto || 0, error: payload.error || "", window_days: payload.window_days || 7, notSynced: false }
+      : { items: [], ts: 0, skipped_auto: 0, error: "", window_days: 7, notSynced: true };
+
+    S.data = d;
+    const sig = sigFor(d);
+    if(sig !== S.lastSig){
+      S.lastSig = sig;
+      render();
+    }else{
+      updateStamp(d);
+      refreshTimes();
+      if(S.modalId) renderDetail();
+    }
+  }catch(e){
+    if(seq !== _loadSeq) return;
+    // 已经有数据就保留当前画面，别因为一次刷新失败把看板刷成报错
+    if(S.data && S.data.items && S.data.items.length) return;
+    S.lastSig = "";
+    $("#root").innerHTML = '<div class="banner">读取云端数据失败：' + esc(e.message || e) + '。稍后会自动重试。</div>';
   }
 }
 
@@ -708,14 +1024,190 @@ const detailDlg = $("#detail");
 detailDlg.addEventListener("click", e => { if(e.target === detailDlg) closeDetail(); });
 detailDlg.addEventListener("close", () => { S.modalId = null; document.documentElement.classList.remove("modal-open"); });
 
-load();
-setInterval(() => { if(!document.hidden) load(); }, 8000);
-document.addEventListener("visibilitychange", () => { if(!document.hidden) load(); });
+// ---------- 登录 / 会话：手机号或邮箱验证码登录（不用 WorkBuddy 账号） ----------
+let otp = { mode:"phone", pending:null, cooldown:0, timer:null };
+const OTP_KEY = "wb-board-otp-pending";
+function showGate(msg){
+  if(!cloud && !msg) msg = "登录服务没加载出来，刷新页面试试；示例预览不受影响。";
+  $("#app").hidden = true;
+  $("#gate").hidden = false;
+  const e = $("#gateErr");
+  if(msg){ e.hidden = false; e.textContent = msg; } else { e.hidden = true; e.textContent = ""; }
+}
+function showPreview(){
+  S.demo = true; S.user = null; S.data = null; S.raw = null; S.marks = {}; S.lastSig = ""; S.modalId = null;
+  _loadSeq++;
+  $("#gate").hidden = true;
+  $("#app").hidden = false;
+  $("#userBox").hidden = true;
+  $("#previewBar").hidden = false;
+  updateAutoButton();
+  load();
+}
+function showApp(session){
+  S.demo = false;
+  S.user = session.user || {};
+  $("#gate").hidden = true;
+  $("#app").hidden = false;
+  $("#userBox").hidden = false;
+  $("#previewBar").hidden = true;
+  const name = S.user.name || S.user.email || S.user.phone || "已登录";
+  $("#userName").textContent = name;
+  S.lastSig = ""; S.data = null; S.raw = null; S.marks = {};
+  $("#root").innerHTML = '<div class="loading">读取中…</div>';
+  load();
+}
+let _authed = false;
+async function startWithSession(session){
+  showApp(session);
+  if(_authed) return;
+  _authed = true;
+  // 第一次登录时把这台看板的云端数据绑定到当前账号，之后只有这个账号能读到
+  try{ await cloud.database.rpc("board_claim"); }catch(e){}
+  // 绑定后再拉一次，确保拿到的是自己名下的数据
+  load();
+  setInterval(() => { if(!document.hidden && S.user) load(); }, 8000);
+  document.addEventListener("visibilitychange", () => { if(!document.hidden && S.user) load(); });
+}
+function setGateMode(mode){
+  otp.mode = mode;
+  otp.pending = null;
+  const isPhone = mode === "phone";
+  $("#modePhone").classList.toggle("on", isPhone);
+  $("#modeEmail").classList.toggle("on", !isPhone);
+  $("#modePhone").setAttribute("aria-selected", String(isPhone));
+  $("#modeEmail").setAttribute("aria-selected", String(!isPhone));
+  const id = $("#loginId");
+  id.value = "";
+  id.type = isPhone ? "tel" : "email";
+  id.inputMode = isPhone ? "numeric" : "email";
+  id.autocomplete = isPhone ? "tel" : "email";
+  id.placeholder = isPhone ? "输入 11 位手机号" : "输入邮箱地址";
+  id.setAttribute("aria-label", isPhone ? "手机号" : "邮箱");
+  $("#loginCode").value = "";
+  showGate();
+}
+function gateError(msg){
+  const e = $("#gateErr");
+  if(msg){ e.hidden = false; e.textContent = msg; } else { e.hidden = true; e.textContent = ""; }
+}
+function readLoginId(){
+  return ($("#loginId").value || "").trim();
+}
+function validLoginId(){
+  const v = readLoginId();
+  if(otp.mode === "phone"){
+    if(!/^1\d{10}$/.test(v)){ gateError("请输入正确的 11 位手机号"); return null; }
+  }else{
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ gateError("请输入正确的邮箱地址"); return null; }
+  }
+  return v;
+}
+function startCooldown(sec){
+  const btn = $("#btnSendCode");
+  clearInterval(otp.timer);
+  otp.cooldown = sec;
+  const tick = () => {
+    if(otp.cooldown <= 0){ clearInterval(otp.timer); btn.disabled = false; btn.textContent = "重新发送"; return; }
+    btn.disabled = true; btn.textContent = "重新发送（" + otp.cooldown + "s）"; otp.cooldown--;
+  };
+  tick();
+  otp.timer = setInterval(tick, 1000);
+}
+async function sendCode(){
+  const v = validLoginId();
+  if(!v) return;
+  gateError("");
+  const btn = $("#btnSendCode");
+  btn.disabled = true; btn.textContent = "发送中…";
+  try{
+    const args = otp.mode === "phone" ? { phone: v } : { email: v };
+    const sent = await cloud.auth.sendOtp(args);
+    if(sent.error){
+      btn.disabled = false; btn.textContent = "获取验证码";
+      gateError("验证码没发出去：" + (sent.error.message || "未知错误"));
+      return;
+    }
+    otp.pending = { mode: otp.mode, value: v, verificationId: sent.data.verificationId, isExistingUser: sent.data.isExistingUser };
+    startCooldown(60);
+    $("#loginCode").focus();
+  }catch(err){
+    btn.disabled = false; btn.textContent = "获取验证码";
+    gateError("验证码没发出去：" + (err.message || err));
+  }
+}
+async function submitOtp(e){
+  if(e) e.preventDefault();
+  const v = readLoginId();
+  const code = ($("#loginCode").value || "").trim();
+  const p = otp.pending;
+  if(!p || p.mode !== otp.mode || p.value !== v){
+    gateError("先点「获取验证码」，再填收到的 6 位验证码");
+    return;
+  }
+  if(!/^\d{4,8}$/.test(code)){
+    gateError("请填收到的验证码");
+    return;
+  }
+  gateError("");
+  const btn = $("#btnVerify");
+  btn.disabled = true; btn.textContent = "正在登录…";
+  try{
+    const args = { verificationId: p.verificationId, isExistingUser: p.isExistingUser, token: code };
+    if(p.mode === "phone") args.phone = p.value; else args.email = p.value;
+    const done = await cloud.auth.verifyOtp(args);
+    if(done.error){
+      btn.disabled = false; btn.textContent = "登录 / 注册";
+      gateError("登录没成功：" + (done.error.message || "验证码不对或已过期"));
+      return;
+    }
+    otp.pending = null;
+    const { data: session } = await cloud.auth.getSession();
+    if(!session){
+      btn.disabled = false; btn.textContent = "登录 / 注册";
+      gateError("登录没成功：没拿到登录状态，请再试一次。");
+      return;
+    }
+    btn.disabled = false; btn.textContent = "登录 / 注册";
+    $("#loginCode").value = "";
+    startWithSession(session);
+  }catch(err){
+    btn.disabled = false; btn.textContent = "登录 / 注册";
+    gateError("登录没成功：" + (err.message || err));
+  }
+}
+async function signOut(){
+  try{ if(cloud) await cloud.auth.signOut(); }catch(e){}
+  S.user = null; S.data = null; S.raw = null; S.marks = {}; S.lastSig = ""; _authed = false;
+  otp.pending = null;
+  showPreview();
+}
+async function restoreAuth(){
+  if(!cloud){ showPreview(); return; }
+  try{
+    const { data: session } = await cloud.auth.getSession();
+    if(session){ startWithSession(session); } else { showPreview(); }
+  }catch(err){
+    console.warn("恢复登录失败，先看示例：", err);
+    showPreview();
+  }
+}
+$("#btnLoginTop").addEventListener("click", () => showGate());
+$("#btnPreview").addEventListener("click", () => showPreview());
+$("#modePhone").addEventListener("click", () => setGateMode("phone"));
+$("#modeEmail").addEventListener("click", () => setGateMode("email"));
+$("#btnSendCode").addEventListener("click", sendCode);
+$("#loginForm").addEventListener("submit", submitOtp);
+$("#loginId").addEventListener("input", () => { otp.pending = null; gateError(""); });
+$("#loginCode").addEventListener("input", () => gateError(""));
+$("#btnLogout").addEventListener("click", signOut);
 
-// PWA：用 Edge / Chrome 打开时可「安装为应用」（独立窗口运行）
-if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+restoreAuth();
+
+// PWA：注册 Service Worker，安装成桌面应用
+if("serviceWorker" in navigator && location.protocol === "https:" && /\.workbuddy\.host$/.test(location.hostname)){
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
   });
 }
 </script>
