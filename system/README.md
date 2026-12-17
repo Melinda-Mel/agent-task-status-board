@@ -4,6 +4,10 @@
 
 A single board that aggregates task status across multiple AI coding windows (WorkBuddy / Codex / Claude / Antigravity / DSH / Muse / Doubao / Dot / Grok), so you can see at a glance: what needs your confirmation, what's running, what just finished, and what needs follow-up.
 
+`desktop/` 菜单栏 App 和网页看板是**同一个产品的两个入口**，视觉语言统一：分区顺序、状态配色、Agent 图标、字号体系都对齐。菜单栏下拉把看板浓缩进状态栏——顶部三个彩色圆形统计待确认/在跑/刚完成，下面按状态分区列任务（每区最多 6 条，超出折叠提示），每条带官方 App 图标和活动时间，底部有「更新于 HH:mm」和「今日已清 N 件」。点任务或按 ⌘O 打开完整网页看板。
+
+The `desktop/` menu bar app and the web board are **two entry points to one product** with a shared visual language: section order, status colors, agent icons and type scale all match. The dropdown condenses the board into the menu bar — three colored circles count waiting/running/just-finished, tasks are grouped by status (max six per section, overflow collapsed), each with its official app icon and activity time, plus "updated at HH:mm" and "cleared today" at the bottom. Click a task or press ⌘O to open the full web board.
+
 > 本目录是完整系统的源码。仓库根目录的 `index.html` 是对外的 github.io 跳转页，**不要改动**——它只负责把访客送到真正跑在云端的看板。
 > This folder holds the full system source. The root `index.html` is the public github.io redirect page — **leave it untouched**; it only sends visitors to the real cloud-hosted board.
 
@@ -20,9 +24,6 @@ A single board that aggregates task status across multiple AI coding windows (Wo
 
 `web/` 和 `local/` 的**界面永远保持同一份**（分区顺序、文案、按钮、Tab 一致）；只是数据源不同：线上走云端数据库，本机走 `server.py` 的 `/api/board`。
 
-`desktop/` 菜单栏 App 和网页看板是**同一个产品的两个入口**，视觉语言统一：分区顺序、状态配色、Agent 图标、字号体系都对齐。菜单栏下拉把看板浓缩进状态栏——顶部三个彩色圆形统计待确认/在跑/刚完成，下面按状态分区列任务（每区最多 6 条，超出折叠提示），每条带官方 App 图标和活动时间，底部有「更新于 HH:mm」和「今日已清 N 件」。点任务或按 ⌘O 打开完整网页看板。
-
-The `desktop/` menu bar app and the web board are **two entry points to one product** with a shared visual language: section order, status colors, agent icons and type scale all match. The dropdown condenses the board into the menu bar — three colored circles count waiting/running/just-finished, tasks are grouped by status (max six per section, overflow collapsed), each with its official app icon and activity time, plus "updated at HH:mm" and "cleared today" at the bottom. Click a task or press ⌘O to open the full web board.
 
 ![macOS 菜单栏下拉](../../docs/screenshot-menubar.png)
 
