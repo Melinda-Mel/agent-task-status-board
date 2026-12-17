@@ -9,6 +9,12 @@
   无需登录即可预览 · Preview without login
 </p>
 
+## 界面预览 | Screenshot
+
+![Agent 任务看板界面预览（虚构示例数据）](docs/screenshot-board.svg)
+
+*图中为虚构示例数据。| Fictional demo data shown.*
+
 ---
 
 ## 它解决什么问题 | Why
