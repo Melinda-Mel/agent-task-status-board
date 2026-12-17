@@ -9,6 +9,11 @@
   无需登录即可预览 · Preview without login
 </p>
 
+同时开多个 AI 干活，最累的不是派活，而是不知道哪个在等你确认、哪个已经做完了——逐个点开窗口看，又慢又容易漏。Agent 任务看板把它们汇到一处：网页一页看清，Mac 菜单栏一眼看清。**不用 API Key**，直接读本机已有的会话记录。
+
+When several AIs work for you at once, the tiring part isn't assigning work — it's not knowing which one is waiting on you and which already finished. Checking window by window is slow, and things slip. This board gathers them in one place: one web page, and one glance at your Mac menu bar. **No API keys** — it reads the session records already on your machine.
+
+
 ## 界面预览 | Screenshot
 
 ![Agent 任务看板界面预览（虚构示例数据）](docs/screenshot-board.svg)
