@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="900" viewBox="0 0 1000 900" font-family="-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif">
+<rect width="1000" height="900" fill="#f7f7f5"/>
+<text x="52" y="64" font-size="30" font-weight="700" fill="#1c1c1e">任务看板</text>
+<text x="948" y="62" font-size="16" fill="#78787d" text-anchor="end">示例数据 · 每 8 秒刷新</text>
+<g font-size="16">
+<rect x="52" y="88" width="86" height="36" rx="18" fill="#1c1c1e"/><text x="95" y="112" fill="#fff" text-anchor="middle">全部 5</text>
+<rect x="150" y="88" width="132" height="36" rx="18" fill="#fff" stroke="#dcdcd8"/><text x="216" y="112" fill="#6e6e73" text-anchor="middle">WorkBuddy 2</text>
+<rect x="294" y="88" width="92" height="36" rx="18" fill="#fff" stroke="#dcdcd8"/><text x="340" y="112" fill="#6e6e73" text-anchor="middle">Codex 1</text>
+<rect x="398" y="88" width="128" height="36" rx="18" fill="#fff" stroke="#dcdcd8"/><text x="462" y="112" fill="#6e6e73" text-anchor="middle">Claude Code 1</text>
+<rect x="538" y="88" width="178" height="36" rx="18" fill="#fff" stroke="#dcdcd8"/><text x="627" y="112" fill="#6e6e73" text-anchor="middle">DeepSeek Harness 1</text>
+</g>
+<g>
+<rect x="52" y="148" width="896" height="58" rx="16" fill="#e8f0fe"/>
+<text x="78" y="190" font-size="36" font-weight="800" fill="#2563eb">2</text>
+<text x="118" y="186" font-size="24" font-weight="700" fill="#2563eb">正在跑</text>
+<text x="204" y="185" font-size="16" fill="#78787d">还在处理，不用管</text>
+<rect x="52" y="220" width="896" height="112" rx="22" fill="#fff" stroke="#e4e4e1"/>
+<text x="78" y="262" font-size="22" fill="#1c1c1e">整理本周产品调研笔记</text>
+<text x="922" y="260" font-size="16" fill="#8c8c91" text-anchor="end">刚刚</text>
+<text x="78" y="296" font-size="17" fill="#6e6e73">正在汇总三份访谈纪要，提炼共性需求与分歧点……</text>
+<text x="78" y="322" font-size="16" fill="#8c8c91">WorkBuddy · 10:24</text>
+<rect x="52" y="346" width="896" height="112" rx="22" fill="#fff" stroke="#e4e4e1"/>
+<text x="78" y="388" font-size="22" fill="#1c1c1e">生成季度复盘图表</text>
+<text x="922" y="386" font-size="16" fill="#8c8c91" text-anchor="end">刚刚</text>
+<text x="78" y="422" font-size="17" fill="#6e6e73">数据已清洗完成，正在绘制趋势图与对比图……</text>
+<text x="78" y="448" font-size="16" fill="#8c8c91">Codex · 10:21</text>
+</g>
+<g>
+<rect x="52" y="482" width="896" height="58" rx="16" fill="#fdf3e2"/>
+<text x="78" y="524" font-size="36" font-weight="800" fill="#b45309">1</text>
+<text x="118" y="520" font-size="24" font-weight="700" fill="#b45309">等你确认</text>
+<text x="228" y="519" font-size="16" fill="#78787d">回一句，或点一下同意</text>
+<rect x="52" y="554" width="896" height="112" rx="22" fill="#fff" stroke="#e4e4e1"/>
+<text x="78" y="596" font-size="22" fill="#1c1c1e">发布前检查：新功能说明页</text>
+<text x="922" y="594" font-size="16" fill="#8c8c91" text-anchor="end">刚刚</text>
+<text x="78" y="630" font-size="17" fill="#6e6e73">文案已定稿，是否按当前版本发布？</text>
+<text x="78" y="656" font-size="16" fill="#8c8c91">Claude Code · 10:18</text>
+</g>
+<g>
+<rect x="52" y="690" width="896" height="58" rx="16" fill="#e6f4f1"/>
+<text x="78" y="732" font-size="36" font-weight="800" fill="#0f766e">2</text>
+<text x="118" y="728" font-size="24" font-weight="700" fill="#0f766e">刚完成 · 还没看</text>
+<text x="320" y="727" font-size="16" fill="#78787d">看一眼结论，点「看过了」收掉</text>
+<rect x="52" y="762" width="896" height="112" rx="22" fill="#fff" stroke="#e4e4e1"/>
+<text x="78" y="804" font-size="22" fill="#1c1c1e">竞品定价页信息汇总</text>
+<text x="922" y="802" font-size="16" fill="#8c8c91" text-anchor="end">刚刚</text>
+<text x="78" y="838" font-size="17" fill="#6e6e73">已整理 6 家竞品的价格档位与功能差异，表格在附件中。</text>
+<text x="78" y="864" font-size="16" fill="#8c8c91">DeepSeek Harness · 10:12</text>
+</g>
+</svg>
