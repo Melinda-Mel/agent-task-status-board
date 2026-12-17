@@ -1,23 +1,48 @@
-# Agent 任务看板 · 在线看板与预览 | Agent Task Board — Live board & preview
+<h1 align="center">Agent 任务看板 · Agent Task Board</h1>
 
-一个链接搞定预览和自用 / One link for both preview and your own board:
+<p align="center"><b>你派给各个 AI Agent 的任务，现在都在哪一步？一页看清。</b></p>
+<p align="center"><b>Every task you've handed to your AI agents — where does each one stand? One page tells you.</b></p>
 
-**https://melinda-mel.github.io/agent-task-status-board/**
+<p align="center">
+  <a href="https://melinda-mel.github.io/agent-task-status-board/">在线看板 · Live board</a> ·
+  中文 / English ·
+  无需登录即可预览 · Preview without login
+</p>
 
-- **不登录**：直接看到示例看板（全部是虚构示例数据），可以点「看过了」「去跟进」体验交互，改动只在本页生效、刷新即还原。打开就能看，不用注册、没有访问口令。
-  Not signed in: you get a sample board with fictional data. Buttons work, but changes are not saved anywhere.
-- **登录**（手机号或邮箱验证码）：只看你自己账号名下同步上来的真实看板，标记也存进你的账号；别人登录看到的是他自己的，互不相通。
-  Signed in: you only see the real board synced to your own account, and your marks are saved to it. Other people signing in see only their own data.
+---
 
-界面只有两个状态：「看过了」（收掉）和「去跟进」（待办分区，点「已搞定」才消失，有新回复会标出来）。
-Only two actions: "Seen" (dismiss) and "Follow up" (a to-do section; removed when you mark it done, highlighted on new replies).
+## 它解决什么问题 | Why
 
-本页（`index.html`）只是 0 秒跳转页，把访客送到真正跑在云端的看板。
-This page (`index.html`) is a 0-second redirect that sends visitors to the real cloud-hosted board.
+同时用好几个 AI Agent 干活时，最累的不是派活，而是追踪：哪个还在跑？哪个在等我确认？哪个已经做完、结论是什么？
 
-## 完整系统源码 | Full system source
+Agent 任务看板把 WorkBuddy、Antigravity、Codex、Claude Code、DeepSeek Harness、Muse 等客户端的任务状态汇到一页，按状态分区呈现，每张卡片带上最新回复，你扫一眼就知道该管什么、不用管什么。
 
-→ **[`system/`](system/README.md)** — 线上版网页、同步器、本机采集服务、菜单栏 App 源码，以及完整的功能说明、数据流、状态判定逻辑和设计取舍。
-Full source (web app, sync worker, local collector, menu-bar app) plus docs on features, data flow, status classification and design decisions.
+When several AI agents work for you at once, the tiring part isn't assigning work — it's tracking it. Which tasks are still running? Which are waiting on you? Which finished, and what did they conclude? This board gathers task states from WorkBuddy, Antigravity, Codex, Claude Code, DeepSeek Harness and Muse onto one page, grouped by status, each card showing the latest reply.
 
-MIT License
+## 状态分区 | Status sections
+
+- **正在跑** — 还在处理，不用管。| **Running** — in progress, no action needed.
+- **等你确认** — 需要你回一句或点一下同意。| **Waiting on you** — needs your reply or approval.
+- **刚完成 · 还没看** — 看一眼结论，点「看过了」收掉。| **Just finished** — read the conclusion, then dismiss with "Seen".
+- **去跟进** — 待办分区，点「已搞定」才消失，有新回复会标出来。| **Follow up** — a to-do section; removed when done, highlighted on new replies.
+
+顶部可按 Agent 筛选，也可按状态筛选；页面每 8 秒自动刷新，自动化任务默认不列出。
+
+Filter by agent or by status; the page refreshes every 8 seconds, and automation tasks are hidden by default.
+
+## 两种打开方式 | Two ways in
+
+- **不登录** — 直接看到示例看板（全部虚构数据），按钮可点、交互可体验，改动只在本页生效、刷新即还原。不用注册，没有访问口令。| **Not signed in** — a sample board with fictional data; buttons work, nothing is saved.
+- **登录**（手机号或邮箱验证码）— 只看你自己账号名下同步上来的真实看板，标记存进你的账号；别人登录看到的是他自己的，互不相通。| **Signed in** — only your own synced board; your marks are saved to your account.
+
+## 仓库结构 | Repository layout
+
+- `index.html` — 0 秒跳转页，把访客送到云端看板。| A 0-second redirect to the cloud-hosted board.
+- `demo-data.js` — 未登录预览用的虚构示例数据。| Fictional sample data for the preview.
+- `icons/` — 各 Agent 的官方图标。| Official icons for each agent.
+- `manifest.webmanifest` / `sw.js` — PWA 支持，可装到桌面。| PWA support for installing to your desktop.
+- [`system/`](system/README.md) — 完整系统源码：线上版网页、同步器、本机采集服务、菜单栏 App，以及功能说明、数据流、状态判定逻辑和设计取舍。| Full system source: web app, sync worker, local collector, menu-bar app, plus docs on features, data flow, status classification and design decisions.
+
+## License
+
+MIT
