@@ -40,6 +40,8 @@ Agent 任务看板把 WorkBuddy、Antigravity、Codex、Claude Code、DeepSeek H
 
 When several AI agents work for you at once, the tiring part isn't assigning work — it's tracking it. Which tasks are still running? Which are waiting on you? Which finished, and what did they conclude? This board gathers task states from WorkBuddy, Antigravity, Codex, Claude Code, DeepSeek Harness and Muse onto one page, grouped by status, each card showing the latest reply.
 
+0 token、0 积分、不花钱：看板只读取并展示各 AI 工具已经生成好的结果，从不调用大模型 | 0 token, 0 credit, costs nothing: the board only reads and displays results your AI tools have already produced — it never calls an LLM.
+
 ## 状态分区 | Status sections
 
 - **正在跑** — 还在处理，不用管。| **Running** — in progress, no action needed.
