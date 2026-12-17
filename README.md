@@ -15,6 +15,16 @@
 
 *图中为虚构示例数据。| Fictional demo data shown.*
 
+## macOS 菜单栏下拉 | Menu bar at a glance
+
+不用打开浏览器——点一下 Mac 顶部的状态栏图标，就能看到和网页看板一样的任务概览：顶部三个彩色圆形分别数着「等你确认 / 正在跑 / 刚完成」，下面按状态分区列出任务，每条带上 Agent 图标和最近活动时间。数字会随任务进度自动更新，每区超过 6 条会折叠并提示去网页看全部。
+
+Skip the browser — click the menu bar icon and the same board follows you to the top of your Mac screen. Three colored circles count what's waiting, running and just finished; tasks are grouped by status with each agent's icon and last activity. The badge updates live, and sections over six items collapse with a link to the full board.
+
+![macOS 菜单栏下拉：任务状态一眼看清](docs/screenshot-menubar.png)
+
+*图为真实菜单栏下拉截图。| Actual macOS menu bar dropdown.*
+
 ---
 
 ## 它解决什么问题 | Why
@@ -48,6 +58,8 @@ Filter by agent or by status; the page refreshes every 8 seconds, and automation
 - `icons/` — 各 Agent 的官方图标。| Official icons for each agent.
 - `manifest.webmanifest` / `sw.js` — PWA 支持，可装到桌面。| PWA support for installing to your desktop.
 - [`system/`](system/README.md) — 完整系统源码：线上版网页、同步器、本机采集服务、菜单栏 App，以及功能说明、数据流、状态判定逻辑和设计取舍。| Full system source: web app, sync worker, local collector, menu-bar app, plus docs on features, data flow, status classification and design decisions.
+- `system/desktop/main.swift` — macOS 菜单栏下拉 App 源码。| Source of the macOS menu bar app.
+- `docs/screenshot-menubar.png` — 菜单栏下拉实际效果截图。| Screenshot of the menu bar dropdown.
 
 ## License
 

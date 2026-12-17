@@ -20,6 +20,12 @@ A single board that aggregates task status across multiple AI coding windows (Wo
 
 `web/` 和 `local/` 的**界面永远保持同一份**（分区顺序、文案、按钮、Tab 一致）；只是数据源不同：线上走云端数据库，本机走 `server.py` 的 `/api/board`。
 
+`desktop/` 菜单栏 App 和网页看板是**同一个产品的两个入口**，视觉语言统一：分区顺序、状态配色、Agent 图标、字号体系都对齐。菜单栏下拉把看板浓缩进状态栏——顶部三个彩色圆形统计待确认/在跑/刚完成，下面按状态分区列任务（每区最多 6 条，超出折叠提示），每条带官方 App 图标和活动时间，底部有「更新于 HH:mm」和「今日已清 N 件」。点任务或按 ⌘O 打开完整网页看板。
+
+The `desktop/` menu bar app and the web board are **two entry points to one product** with a shared visual language: section order, status colors, agent icons and type scale all match. The dropdown condenses the board into the menu bar — three colored circles count waiting/running/just-finished, tasks are grouped by status (max six per section, overflow collapsed), each with its official app icon and activity time, plus "updated at HH:mm" and "cleared today" at the bottom. Click a task or press ⌘O to open the full web board.
+
+![macOS 菜单栏下拉](../../docs/screenshot-menubar.png)
+
 ---
 
 ## 一眼看懂数据怎么流 | How data flows
@@ -125,7 +131,7 @@ node sync.js
 ```
 **`config.json` 含设备密钥，已在 `.gitignore` 中排除，切勿提交真实值。**
 
-菜单栏 App：`desktop/main.swift`，用 `swiftc -O` 编译后替换进 App bundle 并 `codesign -s -`。
+菜单栏 App：`desktop/main.swift`，用 `swiftc -O` 编译后替换进 App bundle 并 `codesign -s -`，重启后生效。状态栏图标是本产品的第二个入口，README 顶部有实际效果截图。快捷键：⌘O 打开看板、⌘R 立即刷新、⌘Q 退出；下拉里可直接开关「登录时自动启动」。
 
 ---
 
