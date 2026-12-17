@@ -1,0 +1,9 @@
+{
+  "name": "wb-board-sync",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "dependencies": {
+    "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.7a7e653.202612091055"
+  }
+}

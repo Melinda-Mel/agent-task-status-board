@@ -10,7 +10,14 @@
   Signed in: you only see the real board synced to your own account, and your marks are saved to it. Other people signing in see only their own data.
 
 界面只有两个状态：「看过了」（收掉）和「去跟进」（待办分区，点「已搞定」才消失，有新回复会标出来）。
+Only two actions: "Seen" (dismiss) and "Follow up" (a to-do section; removed when you mark it done, highlighted on new replies).
 
-- 本机桌面版 / Local desktop version：https://github.com/Melinda-Mel/agent-task-board
+本页（`index.html`）只是 0 秒跳转页，把访客送到真正跑在云端的看板。
+This page (`index.html`) is a 0-second redirect that sends visitors to the real cloud-hosted board.
+
+## 完整系统源码 | Full system source
+
+→ **[`system/`](system/README.md)** — 线上版网页、同步器、本机采集服务、菜单栏 App 源码，以及完整的功能说明、数据流、状态判定逻辑和设计取舍。
+Full source (web app, sync worker, local collector, menu-bar app) plus docs on features, data flow, status classification and design decisions.
 
 MIT License

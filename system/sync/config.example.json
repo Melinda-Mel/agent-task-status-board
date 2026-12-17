@@ -1,0 +1,6 @@
+{
+  "endpoint": "https://agent-task-board-52988.app.workbuddy.host",
+  "publishableKey": "在此填入你的 publishableKey（wbpk_ 开头，可在云服务控制台公开获取）",
+  "token": "在此填入你的设备推送 token（保密，不要提交真实值）",
+  "localBase": "http://127.0.0.1:8790"
+}

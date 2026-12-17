@@ -1,0 +1,14 @@
+import { createWorkBuddyCloud } from "@tencent-ai/workbuddy-cloud-sdk";
+import fs from "node:fs";
+const cfg = JSON.parse(fs.readFileSync("config.json","utf8"));
+const cloud = createWorkBuddyCloud({ endpoint: cfg.endpoint, publishableKey: cfg.publishableKey });
+const t0 = Date.now();
+const log = (...a) => console.log(((Date.now()-t0)/1000).toFixed(1)+"s", ...a);
+log("start");
+const r1 = await cloud.database.rpc("board_get_marks", { p_token: cfg.token });
+log("marks", JSON.stringify(r1).slice(0,200));
+const b = await (await fetch(cfg.localBase + "/api/board")).json();
+log("local items", b.items?.length);
+const r2 = await cloud.database.rpc("board_push", { p_token: cfg.token, p_payload: { items: b.items, ts: b.ts, skipped_auto: b.skipped_auto||0 } });
+log("push", JSON.stringify(r2).slice(0,200));
+process.exit(0);
