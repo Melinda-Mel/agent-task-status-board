@@ -2,7 +2,7 @@
 
 一个链接搞定预览和自用 / One link for both preview and your own board:
 
-**https://melinda-mel.github.io/agent-task-board-demo/**
+**https://melinda-mel.github.io/agent-task-status-board/**
 
 - **不登录**：直接看到示例看板（全部是虚构示例数据），可以点「看过了」「去跟进」体验交互，改动只在本页生效、刷新即还原。打开就能看，不用注册、没有访问口令。
   Not signed in: you get a sample board with fictional data. Buttons work, but changes are not saved anywhere.
